@@ -1,4 +1,66 @@
 {
   "version": 1,
-  "projects": []
+  "projects": [
+    {
+      "id": "pmxsm2qevgz0u",
+      "title": "SLAM",
+      "category": "Branding & Identity",
+      "brand": "SLAM",
+      "year": "2026",
+      "tools": "Illustrator",
+      "description": "",
+      "link": "",
+      "status": "published",
+      "media": [
+        {
+          "type": "image",
+          "src": "assets/work/slam-mock-84dk0g.jpg"
+        },
+        {
+          "type": "image",
+          "src": "assets/work/slam-post-lq4epu.webp"
+        },
+        {
+          "type": "image",
+          "src": "assets/work/slam-social-profile-mockup-oiqerj.png"
+        },
+        {
+          "type": "image",
+          "src": "assets/work/slam-website-header-mockup-1y4g0v.png"
+        },
+        {
+          "type": "image",
+          "src": "assets/work/slam-google-search-mockup-4z3c1x.png"
+        },
+        {
+          "type": "image",
+          "src": "assets/work/slam-app-icon-mockup-v65u8g.png"
+        },
+        {
+          "type": "image",
+          "src": "assets/work/slam-mobile-header-mockup-a6a6zc.png"
+        },
+        {
+          "type": "image",
+          "src": "assets/work/slam-small-size-monochrome-mockup-othcy3.png"
+        },
+        {
+          "type": "image",
+          "src": "assets/work/slam-iphone-dock-mockup-uzm3sx.png"
+        },
+        {
+          "type": "image",
+          "src": "assets/work/slam-business-card-mockup-38d279.png"
+        },
+        {
+          "type": "image",
+          "src": "assets/work/slam-letterhead-mockup-wqilrx.png"
+        },
+        {
+          "type": "image",
+          "src": "assets/work/mylogo-review-palette-rb930p.webp"
+        }
+      ]
+    }
+  ]
 }
