@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Locks this page down: scripts only from this site, network only to GitHub's API. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob: data: https://img.youtube.com; media-src 'self' blob:; font-src 'self'; connect-src 'self' https://api.github.com; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<title>Admin — Sashen Weerabahu</title>
+<link rel="icon" href="assets/img/icon.svg">
+<link rel="stylesheet" href="assets/css/admin.css">
+</head>
+<body>
+
+<!-- ================= SIGN IN ================= -->
+<main class="connect" id="connect-view">
+  <div class="connect__card">
+    <p class="mono">( Admin )</p>
+    <h1>SW<span>®</span> Studio</h1>
+    <p class="lead">Upload your designs, videos and projects. Saving puts them straight into your GitHub repository, and the website updates within a couple of minutes.</p>
+
+    <form id="connect-form" autocomplete="off" novalidate>
+      <div class="row2">
+        <label>GitHub username
+          <input id="c-owner" name="owner" required spellcheck="false" placeholder="your-username">
+        </label>
+        <label>Repository
+          <input id="c-repo" name="repo" required spellcheck="false" placeholder="sashen-portfolio">
+        </label>
+      </div>
+      <label>Access key <small>(fine-grained personal access token)</small>
+        <input id="c-token" name="token" type="password" required spellcheck="false" placeholder="github_pat_…">
+      </label>
+      <label class="check"><input type="checkbox" id="c-remember"> Keep me signed in on this device</label>
+      <p class="err" id="c-err" role="alert" hidden></p>
+      <button class="btn btn--lime btn--big" type="submit" id="c-submit">Sign in →</button>
+    </form>
+
+    <details class="howto">
+      <summary>How do I get an access key? (2 minutes)</summary>
+      <ol>
+        <li>On GitHub, open <b>Settings → Developer settings → Personal access tokens → Fine-grained tokens</b> → <b>Generate new token</b>.</li>
+        <li>Name it “Portfolio admin” and pick an expiry (for example, 90 days).</li>
+        <li><b>Repository access:</b> choose <b>Only select repositories</b> → <b>sashen-portfolio</b>.</li>
+        <li><b>Permissions → Repository permissions → Contents:</b> set it to <b>Read and write</b>. Leave everything else as it is.</li>
+        <li>Click <b>Generate token</b>, copy it and paste it above. GitHub shows it only once, so keep it in your password manager.</li>
+      </ol>
+      <p>The key stays in this browser only. It is never saved in the website’s files. If you lose a device, delete the key on GitHub and make a new one.</p>
+    </details>
+
+    <button class="link" type="button" id="demo-btn">Try the demo first (nothing is saved) →</button>
+  </div>
+</main>
+
+<!-- ================= DASHBOARD ================= -->
+<div class="app" id="app-view" hidden>
+  <header class="top">
+    <div class="top__brand">SW<span>®</span> <em>Studio</em></div>
+    <div class="top__repo mono" id="repo-label"></div>
+    <nav class="top__actions">
+      <a class="btn btn--ghost" id="view-site" href="./" target="_blank" rel="noopener">View site ↗</a>
+      <button class="btn btn--ghost" id="signout">Sign out</button>
+    </nav>
+  </header>
+
+  <div class="demo-banner" id="demo-banner" hidden>Demo mode. Try anything you like; nothing is uploaded or saved.</div>
+
+  <section class="head">
+    <div>
+      <p class="mono">( Portfolio )</p>
+      <h1>Projects</h1>
+    </div>
+    <div class="head__side">
+      <div class="stat"><span class="mono">Published</span><b id="stat-pub">0</b></div>
+      <div class="stat"><span class="mono">Drafts</span><b id="stat-draft">0</b></div>
+      <div class="stat"><span class="mono">Media used</span><b id="stat-size">0 MB</b></div>
+      <button class="btn btn--lime btn--big" id="new-project">+ New project</button>
+    </div>
+  </section>
+
+  <section class="list" id="project-list" aria-live="polite"></section>
+  <div class="empty" id="list-empty" hidden>
+    <p class="big">No projects yet.</p>
+    <p>Click <b>+ New project</b>, add your images or videos, then press <b>Save &amp; publish</b>.</p>
+  </div>
+
+  <div class="savebar" id="savebar" hidden>
+    <span><b>Unsaved changes.</b> <span id="savebar-detail"></span></span>
+    <span class="savebar__btns">
+      <button class="btn btn--ghost-dark" id="discard">Discard</button>
+      <button class="btn btn--lime" id="save">Save &amp; publish</button>
+    </span>
+  </div>
+</div>
+
+<!-- ================= PROJECT EDITOR ================= -->
+<div class="drawer" id="editor" role="dialog" aria-modal="true" aria-labelledby="ed-heading" hidden>
+  <div class="drawer__panel">
+    <div class="drawer__head">
+      <h2 id="ed-heading">New project</h2>
+      <button class="x" id="ed-close" aria-label="Close">✕</button>
+    </div>
+    <form id="ed-form" novalidate>
+      <label>Project title *
+        <input id="ed-title" maxlength="80" required placeholder="e.g. Sea Freight Campaign">
+      </label>
+      <div class="row2">
+        <label>Category *
+          <input id="ed-category" list="cat-list" maxlength="40" required placeholder="e.g. Social Media">
+          <datalist id="cat-list"></datalist>
+        </label>
+        <label>Brand / client
+          <input id="ed-brand" list="brand-list" maxlength="60" placeholder="Choose or type">
+          <datalist id="brand-list"></datalist>
+        </label>
+      </div>
+      <div class="row2">
+        <label>Year
+          <input id="ed-year" inputmode="numeric" maxlength="4" placeholder="2026">
+        </label>
+        <label>Tools used
+          <input id="ed-tools" maxlength="120" placeholder="Photoshop, Illustrator, Premiere Pro">
+        </label>
+      </div>
+      <label>Description
+        <textarea id="ed-desc" rows="4" maxlength="1200" placeholder="What was the brief, what did you make, what was the result?"></textarea>
+      </label>
+      <label>Live link <small>(optional; must start with https://)</small>
+        <input id="ed-link" type="url" maxlength="300" placeholder="https://">
+      </label>
+
+      <fieldset class="media">
+        <legend>Images &amp; videos *</legend>
+        <p class="hint">The first item is the cover. Images are resized and compressed automatically. Videos: MP4 or WebM, up to 50 MB; put longer videos on YouTube or Vimeo and paste the link.</p>
+        <label class="drop" id="drop">
+          <input type="file" id="ed-files" accept="image/jpeg,image/png,image/webp,image/gif,image/avif,video/mp4,video/webm" multiple>
+          <span class="drop__big">Drop files here</span>
+          <span>or click to choose images and videos</span>
+        </label>
+        <div class="embed-row">
+          <input id="ed-embed" placeholder="Paste a YouTube or Vimeo link">
+          <button type="button" class="btn btn--ink" id="ed-embed-add">Add video link</button>
+        </div>
+        <p class="err" id="media-err" role="alert" hidden></p>
+        <ul class="media__list" id="ed-media"></ul>
+      </fieldset>
+
+      <fieldset class="status">
+        <legend>Visibility</legend>
+        <label class="radio"><input type="radio" name="status" value="published" checked> <span><b>Published</b>: shown on the website</span></label>
+        <label class="radio"><input type="radio" name="status" value="draft"> <span><b>Draft</b>: hidden from the website (still visible to anyone who browses the public repository)</span></label>
+      </fieldset>
+
+      <p class="err" id="ed-err" role="alert" hidden></p>
+      <div class="drawer__foot">
+        <button type="button" class="btn btn--ghost" id="ed-cancel">Cancel</button>
+        <button type="submit" class="btn btn--lime">Done</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ================= SAVING ================= -->
+<div class="overlay" id="saving" hidden>
+  <div class="overlay__card">
+    <p class="mono" id="saving-step">Preparing…</p>
+    <div class="bar"><span id="saving-bar"></span></div>
+    <p id="saving-detail"></p>
+    <button class="btn btn--lime" id="saving-ok" hidden>OK</button>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script src="assets/js/admin.js"></script>
+</body>
+</html>
