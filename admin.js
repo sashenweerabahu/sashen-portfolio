@@ -6,7 +6,7 @@
      this one repository. The key stays in this browser (session storage, or
      local storage if you tick "Keep me signed in"). It is never written into
      the website's files.
-   - Projects live in data/projects.json. Images and videos go into assets/work/.
+   - Projects live in projects.json. Images and videos go into assets/work/.
    - "Save & publish" uploads new files, removes files you deleted and updates
      projects.json in ONE commit. GitHub Pages then rebuilds the site (~1–2 min).
    ========================================================================= */
@@ -16,7 +16,7 @@
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
 
-  var DATA_PATH = "data/projects.json";
+  var DATA_PATH = "projects.json";
   var WORK_DIR = "assets/work/";
   var FILE_RE = /^assets\/work\/[a-z0-9][a-z0-9._-]*$/;
   var MAX_VIDEO = 50 * 1024 * 1024;   // GitHub warns above 50 MB and refuses above 100 MB
@@ -226,7 +226,7 @@
     var d = { version: 1, projects: [] };
     if (base.files.has(DATA_PATH)) {
       var b = await api.blob(base.files.get(DATA_PATH).sha);
-      try { d = JSON.parse(b64ToText(b.content)); } catch (e) { throw new Error("data/projects.json on GitHub isn’t valid. Fix or delete it on GitHub, then sign in again."); }
+      try { d = JSON.parse(b64ToText(b.content)); } catch (e) { throw new Error("projects.json on GitHub isn’t valid. Fix or delete it on GitHub, then sign in again."); }
     }
     saved = normalize(d); data = clone(saved);
     if (!api.demo && !base.files.has("index.html")) toast("This repository has no index.html. Is it the right one?", 6000);

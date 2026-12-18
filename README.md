@@ -20,9 +20,7 @@ A brand-new design of the portfolio: **bold editorial poster style** (bone paper
 ## Put it online (about 10 minutes)
 1. Sign in at **github.com** (free account).
 2. Click **+ → New repository** → name it **`sashen-portfolio`** → **Public** → **Create repository**.
-3. Click **uploading an existing file**. Open this folder in File Explorer, select **everything inside it** (Ctrl + A), and **drag it onto the GitHub page**.
-   **Important:** the **`assets`** and **`data`** folders must be dragged in. GitHub's "choose your files" button can't pick folders, and without them the site shows as plain text.
-   Before committing, check the list shows paths like `assets/css/style.css` and `data/projects.json` (about 21 files in total). Then click **Commit changes**.
+3. Click **uploading an existing file**. Select **all the files** in this folder (Ctrl + A) and drag them in, or use "choose your files". There are no sub-folders, so every method works (about 20 files). Click **Commit changes**.
 4. Go to **Settings → Pages** → *Deploy from a branch* → Branch **main**, folder **/ (root)** → **Save**.
 5. After 1–2 minutes, refresh that page. GitHub shows *"Your site is live at …"*.
 
@@ -63,7 +61,7 @@ Deleting a project, or removing an image from one, also deletes those files from
 - Your repository and site should stay under about 1 GB. The admin shows how much media you're using.
 
 ### Where things are stored
-Projects are saved in `data/projects.json`, and images/videos in `assets/work/`. You can still edit them by hand on GitHub if you ever need to.
+Projects are saved in `projects.json`, and images/videos in an `assets/work/` folder that the admin creates for you. You can still edit them by hand on GitHub if you ever need to.
 
 ## Change other text
 Everything else (bio, experience, skills, education, contact) is plain text inside `index.html`. Click the pencil icon, find the words, change them and commit.
@@ -75,16 +73,17 @@ Settings → Pages → Custom domain → enter `www.sashen.lk` and follow GitHub
 The admin panel covers your work/projects. Other text (bio, experience, skills) is edited in `index.html` on GitHub. The contact form opens the visitor's email app with the message ready to send.
 
 ## Files
+Everything sits at the top level of the repository. Keep it that way: don't move files into folders.
+
 | File | What it is |
 |---|---|
 | `index.html` | The whole one-page site |
-| `admin.html` | Admin panel (upload work, videos, projects) |
-| `data/projects.json` | Your projects (written by the admin panel) |
-| `assets/css/style.css` | All design and animation styles |
-| `assets/js/main.js` | All interactions and animations |
-| `assets/js/admin.js`, `assets/css/admin.css` | Admin panel code and styles |
-| `assets/fonts/` | Anton, Instrument Sans, IBM Plex Mono (self-hosted, open licence) |
-| `assets/img/` | Portrait, icon, social share image |
-| `assets/work/` | Your uploaded images and videos |
+| `admin.html`, `admin.js`, `admin.css` | Admin panel (upload work, videos, projects) |
+| `projects.json` | Your projects (written by the admin panel) |
+| `style.css` | All design and animation styles |
+| `main.js` | All interactions and animations |
+| `*.woff2` | Fonts: Anton, Instrument Sans, IBM Plex Mono (self-hosted, open licence) |
+| `portrait.webp`, `icon.svg`, `og.jpg` | Portrait, tab icon, social share image |
+| `assets/work/` | Created automatically by the admin for your uploaded images and videos |
 | `404.html` | Page-not-found screen |
 | `.nojekyll`, `robots.txt` | GitHub and Google settings |

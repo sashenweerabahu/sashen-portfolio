@@ -178,7 +178,7 @@
   window.addEventListener("load", sizeXp);
   sizeXp();
 
-  /* ---------- Work: loaded from data/projects.json (written by admin.html) ---------- */
+  /* ---------- Work: loaded from projects.json (written by admin.html) ---------- */
   var grid = $("#work-grid"), filters = $("#filters"), empty = $("#work-empty");
   var projects = [], state = { cat: "All", brand: null };
   var FILE = /^assets\/work\/[a-z0-9][a-z0-9._-]*$/, YT = /^[A-Za-z0-9_-]{11}$/, VIMEO = /^\d{6,12}$/;
@@ -249,7 +249,7 @@
     renderFilters(); renderGrid();
   }
   setProjects([]);
-  fetch("data/projects.json", { cache: "no-store" })
+  fetch("projects.json", { cache: "no-store" })
     .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
     .then(function (d) { setProjects(d && d.projects); })
     .catch(function () { /* no data yet: the empty state stays */ });
