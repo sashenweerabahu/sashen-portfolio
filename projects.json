@@ -1,4 +1,30 @@
 {
   "version": 1,
-  "projects": []
+  "projects": [
+    {
+      "id": "pmy3a4t3druy0",
+      "title": "SLAM",
+      "category": "Branding & Identity",
+      "brand": "SLAM",
+      "year": "2026",
+      "tools": "",
+      "description": "",
+      "link": "",
+      "status": "published",
+      "media": [
+        {
+          "type": "image",
+          "src": "assets/work/slam-post-mtbxpx.webp"
+        },
+        {
+          "type": "image",
+          "src": "assets/work/slam-mock-bynvp6.jpg"
+        },
+        {
+          "type": "image",
+          "src": "assets/work/420772976-11759722-t95l2f.webp"
+        }
+      ]
+    }
+  ]
 }
