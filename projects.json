@@ -2,6 +2,39 @@
   "version": 1,
   "projects": [
     {
+      "id": "pmy3955uu0ell",
+      "title": "Ranbima Agro Socials",
+      "category": "Social Media",
+      "brand": "Ranbima Agro",
+      "year": "2026",
+      "tools": "",
+      "description": "",
+      "link": "",
+      "status": "published",
+      "media": [
+        {
+          "type": "image",
+          "src": "assets/work/50029f232810179-6ad9893a175da-k7fx1m.webp"
+        },
+        {
+          "type": "image",
+          "src": "assets/work/0ab505232810179-6ad9893a163b9-gjh88t.webp"
+        },
+        {
+          "type": "image",
+          "src": "assets/work/ba0d10232810179-6ad9893a11fb6-vmb3c6.webp"
+        },
+        {
+          "type": "image",
+          "src": "assets/work/fc656a232810179-6ad9893b9ef41-7a69z5.webp"
+        },
+        {
+          "type": "image",
+          "src": "assets/work/96f551232810179-6ad9893b9e9b0-csrxf0.webp"
+        }
+      ]
+    },
+    {
       "id": "pmy390361nahs",
       "title": "DriveLK",
       "category": "Branding & Identity",
