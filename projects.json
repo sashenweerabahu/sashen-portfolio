@@ -2,6 +2,35 @@
   "version": 1,
   "projects": [
     {
+      "id": "pmy390361nahs",
+      "title": "DriveLK",
+      "category": "Branding & Identity",
+      "brand": "DriveLK",
+      "year": "2026",
+      "tools": "",
+      "description": "",
+      "link": "",
+      "status": "published",
+      "media": [
+        {
+          "type": "image",
+          "src": "assets/work/778565293-2285872725576599-1266028660584-2wxxnh.jpg"
+        },
+        {
+          "type": "image",
+          "src": "assets/work/1789643853287-bl75z1.jpg"
+        },
+        {
+          "type": "image",
+          "src": "assets/work/1789643853198-2yj245.jpg"
+        },
+        {
+          "type": "image",
+          "src": "assets/work/1789400933755-7o08ja.jpg"
+        }
+      ]
+    },
+    {
       "id": "pmxsm2qevgz0u",
       "title": "SLAM",
       "category": "Branding & Identity",
