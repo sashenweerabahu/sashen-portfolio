@@ -66,6 +66,12 @@
 
   <div class="demo-banner" id="demo-banner" hidden>Demo mode. Try anything you like; nothing is uploaded or saved.</div>
 
+  <nav class="tabs" role="tablist" aria-label="Sections">
+    <button role="tab" class="tab" data-tab="projects" aria-selected="true">Projects &amp; work</button>
+    <button role="tab" class="tab" data-tab="content" aria-selected="false">Website text &amp; details</button>
+  </nav>
+
+  <div id="tab-projects">
   <section class="head">
     <div>
       <p class="mono">( Portfolio )</p>
@@ -83,6 +89,19 @@
   <div class="empty" id="list-empty" hidden>
     <p class="big">No projects yet.</p>
     <p>Click <b>+ New project</b>, add your images or videos, then press <b>Save &amp; publish</b>.</p>
+  </div>
+  </div>
+
+  <div id="tab-content" hidden>
+    <section class="head">
+      <div>
+        <p class="mono">( Website )</p>
+        <h1>Content</h1>
+      </div>
+      <p class="head__note">Every title, sentence, list and detail on your site. Open a section, change the text, then press <b>Save &amp; publish</b>. Changes go live in about 1–2 minutes.</p>
+    </section>
+    <p class="err cform__err" id="content-missing" hidden>This repository has no <b>content.json</b> yet. Upload the latest website files first, then sign in again.</p>
+    <div class="cform" id="cform"></div>
   </div>
 
   <div class="savebar" id="savebar" hidden>

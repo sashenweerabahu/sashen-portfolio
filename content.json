@@ -1,0 +1,132 @@
+{
+  "version": 1,
+  "seo": {
+    "title": "Sashen Weerabahu — Creative Designer & IT Professional",
+    "description": "Portfolio of Sashen Weerabahu: creative designer, IT executive, social media manager and cybersecurity undergraduate at SLIIT, based in Sri Lanka."
+  },
+  "person": {
+    "name": "Sashen Weerabahu",
+    "first": "SASHEN",
+    "last": "WEERABAHU",
+    "portrait": "portrait.webp",
+    "photoCaption": "SW — Colombo, LK",
+    "email": "sashenweerabahu92@gmail.com",
+    "phone": "+94 71 159 8887",
+    "whatsapp": "94711598887",
+    "linkedin": "https://www.linkedin.com/in/sashen-weerabahu",
+    "linkedinLabel": "/in/sashen-weerabahu",
+    "location": "Sri Lanka"
+  },
+  "hero": {
+    "label": "( Portfolio — Sri Lanka )",
+    "status": "Available for freelance design work",
+    "available": true,
+    "lead": "I’m a creative designer and IT professional with a passion for technology, visual storytelling and digital experiences.",
+    "rolesLabel": "Currently —",
+    "roles": ["Creative Designer", "IT Executive", "Social Media Manager", "Cybersecurity Undergraduate", "Digital Creative"],
+    "stickers": ["Creative ✦", "Technical ⌘", "SNMP · MODBUS"],
+    "cta": "See work"
+  },
+  "marquee": ["Graphic Design", "Social Media", "IT Support", "Cybersecurity", "Motion", "Branding", "Networking"],
+  "about": {
+    "label": "About",
+    "statement": "I combine creativity with technical knowledge to build, design and deliver meaningful digital solutions — from social campaigns and brand visuals to UPS diagnostics over SNMP and Modbus.",
+    "big": "Cybersecurity undergraduate at SLIIT. IT Executive. Social media manager & creative designer — working across three companies at once.",
+    "paragraphs": [
+      "Alongside full-time university studies, I work as IT Executive at Super Neat Technology (onsite), as Social Media Manager & Creative Designer for Agacia Ceylon (remote), and as a remote designer for Ranbima Agro.",
+      "I’m skilled in UPS communication diagnostics using Modbus and SNMP, with direct industry training from Socomec India. Running IT support and creative output in parallel has taught me to multitask, manage time and perform under pressure."
+    ],
+    "stats": [
+      { "value": "3", "suffix": "", "label": "Companies, concurrently" },
+      { "value": "2", "suffix": "yrs", "label": "In IT & marketing roles" },
+      { "value": "3.30", "suffix": "", "label": "GPA at SLIIT (first two years)" }
+    ],
+    "interests": ["Cybersecurity", "Graphic design", "Digital marketing", "Creative direction", "Technology", "Networking & IT infrastructure", "Visual storytelling", "Photography"]
+  },
+  "experience": {
+    "label": "Experience",
+    "title1": "The path",
+    "title2": "so far.",
+    "items": [
+      { "company": "Super Neat Technology", "role": "IT Executive", "meta": "2 years — Present · Onsite", "tag": "Current", "style": "paper",
+        "points": ["First-line PC hardware troubleshooting and IT support for staff and clients", "Configure and diagnose UPS communication using Modbus and SNMP", "Industrial power solutions, with UPS training from Socomec India"] },
+      { "company": "ESOURCE Global", "role": "Social Media Marketer", "meta": "2 years — Present · A Super Neat Technology company", "tag": "Current", "style": "ink",
+        "points": ["Marketing visuals and promotional videos for digital ad campaigns", "Creative content aligned with brand identity across platforms"] },
+      { "company": "Agacia Ceylon", "role": "Social Media Manager & Creative Designer", "meta": "1 year — Present · Remote", "tag": "Current", "style": "lime",
+        "points": ["Social presence and content calendar for a freight-forwarding brand", "Creative assets for sea freight, air freight and logistics campaigns"] },
+      { "company": "Ranbima Agro", "role": "Remote Designer", "meta": "Present · Remote", "tag": "Current", "style": "paper",
+        "points": ["Creative visual content to support marketing and brand presence"] },
+      { "company": "Golden Arrow Systems", "role": "Graphic Design", "meta": "Design", "tag": "", "style": "ink",
+        "points": ["Promotional materials and computer-related advertising creatives"] },
+      { "company": "LOLC", "role": "Service Desk Employee", "meta": "Previous", "tag": "", "style": "paper",
+        "points": ["Front-line service desk support, resolving user queries and technical issues in a high-volume environment"] },
+      { "company": "Freelance", "role": "Freelance Graphic Designer", "meta": "Alongside primary roles", "tag": "Ongoing", "style": "lime",
+        "points": ["SLAM (Sea Land Air Movement) — name concept and logo/brand identity", "Maths with Amil — WhatsApp contact setup and marketing materials", "Aksourcing Lanka — design project"] }
+    ]
+  },
+  "work": {
+    "label": "Selected work",
+    "title1": "Creative",
+    "title2": "portfolio.",
+    "emptyTitle": "New work is on its way.",
+    "emptyText": "Social campaigns · Posters · Branding · Motion"
+  },
+  "brands": {
+    "label": "Brands I’ve worked with",
+    "items": [
+      { "name": "Super Neat Technology", "tag": "IT · UPS · Design" },
+      { "name": "ESOURCE Global", "tag": "Social media" },
+      { "name": "Agacia Ceylon", "tag": "Freight · Social" },
+      { "name": "Ranbima Agro", "tag": "Design" },
+      { "name": "Golden Arrow Systems", "tag": "Advertising" },
+      { "name": "SLAM", "tag": "Brand identity" },
+      { "name": "Aksourcing Lanka", "tag": "Freelance" },
+      { "name": "Maths with Amil", "tag": "Marketing" }
+    ]
+  },
+  "skills": {
+    "label": "Skills",
+    "title1": "Two sides,",
+    "title2": "one craft.",
+    "groups": [
+      { "icon": "◐ Creative", "title": "Graphic Design", "style": "lime", "size": "tall",
+        "items": ["Adobe Photoshop", "Canva", "Adobe Creative Suite | Intermediate", "Social Media Creative", "Poster & Flyer", "Corporate Branding", "Logo & Brand Identity", "Advertising Design", "Photography"] },
+      { "icon": "◑ Technical", "title": "IT & Infrastructure", "style": "ink", "size": "normal",
+        "items": ["PC Hardware Troubleshooting", "IT Support & Service Desk", "Basic Networking", "UPS Systems", "SNMP", "Modbus"] },
+      { "icon": "▶ Motion", "title": "Video & Motion", "style": "paper", "size": "normal",
+        "items": ["CapCut | Learning", "Premiere Pro | Learning", "After Effects | Learning", "Promotional Video"] },
+      { "icon": "{ } Code", "title": "Programming & Tools", "style": "paper", "size": "normal",
+        "items": ["Python | Beginner", "SQL | Beginner", "HTML | Beginner", "Microsoft Office | Intermediate"] },
+      { "icon": "⛨ Security", "title": "Cybersecurity", "style": "ink", "size": "normal",
+        "items": ["BSc (Hons) IT — Cybersecurity, SLIIT", "Cybersecurity Fundamentals", "Networking Fundamentals"] },
+      { "icon": "✦ Professional", "title": "How I work", "style": "paper", "size": "wide",
+        "items": ["Social Media Management", "Digital Marketing", "Content Creation", "Works Under Pressure", "Multitasking Across Roles", "Cross-team Communication", "Sinhala | Native", "English | Professional"] }
+    ]
+  },
+  "education": {
+    "label": "Education & training",
+    "items": [
+      { "year": "Now", "title": "BSc (Hons) Information Technology — Cybersecurity", "detail": "Sri Lanka Institute of Information Technology (SLIIT) · GPA 3.30 (first two years)", "tag": "Undergraduate" },
+      { "year": "2023", "title": "G.C.E. Advanced Level — Commerce", "detail": "Wesley College, Colombo · Accounting A · Information Technology A · Business Studies B", "tag": "Completed" },
+      { "year": "O/L", "title": "G.C.E. Ordinary Level", "detail": "Wesley College, Colombo · Mathematics A · Science A · Commerce A · ICT A · Buddhism A · English A · Drama B · Sinhala B · History B", "tag": "Completed" }
+    ],
+    "certs": [
+      { "kind": "Training · India", "title": "UPS Communication Training", "detail": "Socomec India — UPS communication diagnostics (Modbus & SNMP)" },
+      { "kind": "Course", "title": "Basics of Networking", "detail": "Alison" },
+      { "kind": "Course", "title": "Basics of Python", "detail": "UOM Open Learning" },
+      { "kind": "Achievement", "title": "Chief Photographer, Media Unit", "detail": "Wesley College · Member of the ICT Society & Commerce Union" }
+    ]
+  },
+  "contact": {
+    "label": "Contact",
+    "line1": "Let’s build",
+    "line2": "something",
+    "line3": "great.",
+    "button": "Send message →",
+    "formNote": "Opens your email app with your message ready to send."
+  },
+  "footer": {
+    "marquee": ["Sashen Weerabahu", "Creativity", "Technology", "Precision", "Innovation"],
+    "credit": "Designed & built in Sri Lanka"
+  }
+}

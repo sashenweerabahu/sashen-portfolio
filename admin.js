@@ -17,6 +17,7 @@
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
 
   var DATA_PATH = "projects.json";
+  var CONTENT_PATH = "content.json";
   var WORK_DIR = "assets/work/";
   var FILE_RE = /^assets\/work\/[a-z0-9][a-z0-9._-]*$/;
   var MAX_VIDEO = 50 * 1024 * 1024;   // GitHub warns above 50 MB and refuses above 100 MB
@@ -156,6 +157,7 @@
   var base = { commit: null, tree: null, files: new Map() };   // what is on GitHub
   var data = { version: 1, projects: [] };                     // what you are editing
   var saved = { version: 1, projects: [] };                    // last saved copy
+  var content = null, savedContent = null, contentMissing = false; // website text (content.json)
   var pending = new Map();   // path -> Blob waiting to be uploaded
   var previews = new Map();  // path -> object URL for files not on the live site yet
 
@@ -175,17 +177,20 @@
       })
     };
   }
-  function usedPaths(d) {
+  function usedPaths(d, c) {
     var s = new Set();
     d.projects.forEach(function (p) { p.media.forEach(function (m) { if (m.src) s.add(m.src); if (m.poster) s.add(m.poster); }); });
+    var pp = c && c.person && c.person.portrait;
+    if (pp && FILE_RE.test(pp)) s.add(pp);
     return s;
   }
   function changes() {
-    var now = usedPaths(data), before = usedPaths(saved), up = [], del = [], bytes = 0;
+    var now = usedPaths(data, content), before = usedPaths(saved, savedContent), up = [], del = [], bytes = 0;
     now.forEach(function (p) { if (pending.has(p)) { up.push(p); bytes += pending.get(p).size; } });
     before.forEach(function (p) { if (!now.has(p) && base.files.has(p)) del.push(p); });
     var jsonChanged = JSON.stringify(data) !== JSON.stringify(saved);
-    return { up: up, del: del, bytes: bytes, dirty: jsonChanged || up.length > 0 || del.length > 0 };
+    var contentChanged = !!content && (contentMissing || JSON.stringify(content) !== JSON.stringify(savedContent));
+    return { up: up, del: del, bytes: bytes, projects: jsonChanged, content: contentChanged, dirty: jsonChanged || contentChanged || up.length > 0 || del.length > 0 };
   }
   function srcFor(path) { return previews.get(path) || path; }
   // Files saved from another session may not be on the live site for a minute or two.
@@ -229,6 +234,15 @@
       try { d = JSON.parse(b64ToText(b.content)); } catch (e) { throw new Error("projects.json on GitHub isn’t valid. Fix or delete it on GitHub, then sign in again."); }
     }
     saved = normalize(d); data = clone(saved);
+    content = null; savedContent = null; contentMissing = false;
+    if (base.files.has(CONTENT_PATH)) {
+      var cb = await api.blob(base.files.get(CONTENT_PATH).sha);
+      try { content = JSON.parse(b64ToText(cb.content)); } catch (e) { throw new Error("content.json on GitHub isn’t valid. Fix it on GitHub, then sign in again."); }
+      savedContent = clone(content);
+    } else {
+      // Not in the repository yet: start from the copy that ships with this page, and create it on the next save.
+      try { var r = await fetch(CONTENT_PATH, { cache: "no-store" }); if (r.ok) { content = await r.json(); savedContent = clone(content); contentMissing = !api.demo; } } catch (e) {}
+    }
     if (!api.demo && !base.files.has("index.html")) toast("This repository has no index.html. Is it the right one?", 6000);
   }
 
@@ -262,6 +276,7 @@
     $("#connect-view").hidden = true; $("#app-view").hidden = false;
     $("#demo-banner").hidden = !api.demo;
     $("#view-site").hidden = api.demo;
+    openState = {}; $("#cform").textContent = ""; if (!$("#tab-content").hidden) renderContentForm();
     $("#repo-label").textContent = api.demo ? "Demo repository" : cfg.owner + "/" + cfg.repo + " · " + cfg.branch;
     render();
   }
@@ -270,7 +285,7 @@
     if (changes().dirty && !confirm("You have unsaved changes. Sign out and lose them?")) return;
     sset("localStorage", TOKEN_KEY, null); sset("sessionStorage", TOKEN_KEY, null);
     api = null; pending.clear(); previews.forEach(function (u) { URL.revokeObjectURL(u); }); previews.clear();
-    data = { version: 1, projects: [] }; saved = clone(data);
+    data = { version: 1, projects: [] }; saved = clone(data); content = savedContent = null; contentMissing = false;
     $("#app-view").hidden = true; $("#connect-view").hidden = false; prefill();
   });
 
@@ -308,13 +323,17 @@
     $("#list-empty").hidden = n > 0;
     var pub = data.projects.filter(function (p) { return p.status !== "draft"; }).length;
     $("#stat-pub").textContent = pub; $("#stat-draft").textContent = n - pub;
-    var total = 0; usedPaths(data).forEach(function (p) { total += sizeOf(p); });
+    var total = 0; usedPaths(data, content).forEach(function (p) { total += sizeOf(p); });
     $("#stat-size").textContent = mb(total);
+    updateBar();
+  }
+  function updateBar() {
     var c = changes();
     $("#savebar").hidden = !c.dirty;
     var bits = [];
     if (c.up.length) bits.push(c.up.length + " new file" + (c.up.length > 1 ? "s" : "") + " (" + mb(c.bytes) + ")");
     if (c.del.length) bits.push(c.del.length + " file" + (c.del.length > 1 ? "s" : "") + " to remove");
+    if (c.content) bits.push("website text");
     $("#savebar-detail").textContent = bits.join(" · ");
   }
   function move(arr, i, d) { var j = i + d; if (j < 0 || j >= arr.length) return; var t = arr[i]; arr[i] = arr[j]; arr[j] = t; }
@@ -322,7 +341,7 @@
   $("#new-project").addEventListener("click", function () { openEditor(-1); });
   $("#discard").addEventListener("click", function () {
     if (!confirm("Discard all unsaved changes?")) return;
-    data = clone(saved); render(); toast("Changes discarded.");
+    data = clone(saved); if (savedContent) content = clone(savedContent); renderContentForm(); render(); toast("Changes discarded.");
   });
   window.addEventListener("beforeunload", function (e) { if (api && changes().dirty) { e.preventDefault(); e.returnValue = ""; } });
 
@@ -509,6 +528,204 @@
     toast("Done. Press “Save & publish” to put it online.");
   });
 
+  /* ---------------- website text & details (content.json) ---------------- */
+  var STYLE_OPTS = [["paper", "Light card"], ["ink", "Black card"], ["lime", "Lime card"]];
+  var SCHEMA = [
+    { title: "Page title & Google", hint: "What shows in the browser tab and in Google results", fields: [
+      { p: "seo.title", l: "Browser tab & Google title" },
+      { p: "seo.description", l: "Google description", t: "textarea", h: "One or two sentences, about 150 characters." }] },
+    { title: "Your details", hint: "Name, photo and contact details used across the site", fields: [
+      { p: "person.name", l: "Full name" },
+      { row: [{ p: "person.first", l: "Big name — line 1" }, { p: "person.last", l: "Big name — line 2 (outlined)" }] },
+      { p: "person.portrait", l: "Portrait photo", t: "image", h: "Use a photo with the background removed (PNG or WebP), at least 900px tall." },
+      { p: "person.photoCaption", l: "Photo caption (About section)" },
+      { row: [{ p: "person.email", l: "Email" }, { p: "person.phone", l: "Phone (as shown)" }] },
+      { row: [{ p: "person.whatsapp", l: "WhatsApp number", h: "Digits with country code, e.g. 94711598887" }, { p: "person.location", l: "Based in" }] },
+      { row: [{ p: "person.linkedin", l: "LinkedIn link", h: "Starts with https://" }, { p: "person.linkedinLabel", l: "LinkedIn text shown" }] }] },
+    { title: "Hero", hint: "The top of the page", fields: [
+      { row: [{ p: "hero.label", l: "Small label" }, { p: "hero.status", l: "Status line" }] },
+      { p: "hero.available", l: "Show the pulsing “available” dot", t: "toggle" },
+      { p: "hero.lead", l: "Intro sentence", t: "textarea" },
+      { row: [{ p: "hero.rolesLabel", l: "Label before rotating roles" }, { p: "hero.cta", l: "Round button text" }] },
+      { p: "hero.roles", l: "Rotating roles", t: "lines", h: "One per line." },
+      { p: "hero.stickers", l: "Stickers on the photo", t: "lines", h: "Up to 3, one per line." }] },
+    { title: "Scrolling strip", hint: "The lime strip under the hero", fields: [
+      { p: "marquee", l: "Words in the strip", t: "lines", h: "One per line. They're joined with ✦." }] },
+    { title: "About", hint: "Statement, story, numbers and interests", fields: [
+      { p: "about.label", l: "Section name" },
+      { p: "about.statement", l: "Big statement (lights up word by word)", t: "textarea" },
+      { p: "about.big", l: "Headline paragraph", t: "textarea" },
+      { p: "about.paragraphs", l: "Paragraphs", t: "strings", item: "Paragraph", h: "" },
+      { p: "about.stats", l: "Numbers", t: "repeat", item: "Number", title: function (x) { return (x.value || "") + (x.suffix || "") + " — " + (x.label || ""); },
+        blank: { value: "", suffix: "", label: "" }, fields: [{ row: [{ k: "value", l: "Number", h: "e.g. 3 or 3.30 (it counts up)" }, { k: "suffix", l: "After the number", h: "e.g. yrs, +, %" }] }, { k: "label", l: "Label" }] },
+      { p: "about.interests", l: "Interests (chips)", t: "lines", h: "One per line." }] },
+    { title: "Experience", hint: "Your jobs and roles", fields: [
+      { row: [{ p: "experience.label", l: "Section name" }, { p: "experience.title1", l: "Heading — line 1" }] },
+      { p: "experience.title2", l: "Heading — line 2 (outlined)" },
+      { p: "experience.items", l: "Roles", t: "repeat", item: "Role", title: function (x) { return (x.company || "New role") + (x.role ? " — " + x.role : ""); },
+        blank: { company: "", role: "", meta: "", tag: "", style: "paper", points: [] }, fields: [
+          { row: [{ k: "company", l: "Company" }, { k: "role", l: "Job title" }] },
+          { row: [{ k: "meta", l: "Time & place", h: "e.g. 2 years — Present · Remote" }, { k: "tag", l: "Badge", h: "e.g. Current (leave empty for none)" }] },
+          { k: "style", l: "Card colour", t: "select", o: STYLE_OPTS },
+          { k: "points", l: "What you did", t: "lines", h: "One point per line." }] }] },
+    { title: "Work section", hint: "Headings around your projects", fields: [
+      { row: [{ p: "work.label", l: "Section name" }, { p: "work.title1", l: "Heading — line 1" }] },
+      { p: "work.title2", l: "Heading — line 2 (outlined)" },
+      { row: [{ p: "work.emptyTitle", l: "Text when there are no projects" }, { p: "work.emptyText", l: "Small text under it" }] }] },
+    { title: "Brands", hint: "Brands you've worked with (click one to filter work)", fields: [
+      { p: "brands.label", l: "Section name" },
+      { p: "brands.items", l: "Brands", t: "repeat", item: "Brand", title: function (x) { return x.name || "New brand"; }, blank: { name: "", tag: "" },
+        fields: [{ row: [{ k: "name", l: "Brand name", h: "Use the same name as in your projects' Brand field" }, { k: "tag", l: "Small tag" }] }] }] },
+    { title: "Skills", hint: "Skill tiles", fields: [
+      { row: [{ p: "skills.label", l: "Section name" }, { p: "skills.title1", l: "Heading — line 1" }] },
+      { p: "skills.title2", l: "Heading — line 2 (outlined)" },
+      { p: "skills.groups", l: "Skill tiles", t: "repeat", item: "Tile", title: function (x) { return x.title || "New tile"; },
+        blank: { icon: "✦ New", title: "", style: "paper", size: "normal", items: [] }, fields: [
+          { row: [{ k: "icon", l: "Small label", h: "e.g. ◐ Creative" }, { k: "title", l: "Title" }] },
+          { row: [{ k: "style", l: "Colour", t: "select", o: STYLE_OPTS }, { k: "size", l: "Size", t: "select", o: [["normal", "Normal"], ["tall", "Tall"], ["wide", "Wide"]] }] },
+          { k: "items", l: "Skills", t: "lines", h: "One per line. Add a level after a bar: Photoshop | Intermediate" }] }] },
+    { title: "Education", hint: "Studies, training and certificates", fields: [
+      { p: "education.label", l: "Section name" },
+      { p: "education.items", l: "Education", t: "repeat", item: "Entry", title: function (x) { return x.title || "New entry"; },
+        blank: { year: "", title: "", detail: "", tag: "" }, fields: [
+          { row: [{ k: "year", l: "Year / when" }, { k: "tag", l: "Badge", h: "e.g. Completed" }] },
+          { k: "title", l: "Qualification" }, { k: "detail", l: "Details", t: "textarea" }] },
+      { p: "education.certs", l: "Training & certificates", t: "repeat", item: "Certificate", title: function (x) { return x.title || "New certificate"; },
+        blank: { kind: "Course", title: "", detail: "" }, fields: [{ row: [{ k: "kind", l: "Type", h: "e.g. Course, Training" }, { k: "title", l: "Title" }] }, { k: "detail", l: "Details" }] }] },
+    { title: "Contact", hint: "The big closing call to action", fields: [
+      { p: "contact.label", l: "Section name" },
+      { row: [{ p: "contact.line1", l: "Big text — line 1" }, { p: "contact.line2", l: "Line 2 (outlined)" }] },
+      { row: [{ p: "contact.line3", l: "Line 3" }, { p: "contact.button", l: "Send button text" }] },
+      { p: "contact.formNote", l: "Note under the form" }] },
+    { title: "Footer", hint: "Bottom of the page", fields: [
+      { p: "footer.marquee", l: "Big scrolling words", t: "lines", h: "One per line." },
+      { p: "footer.credit", l: "Credit line" }] }
+  ];
+
+  function getAt(obj, path) { return path.split(".").reduce(function (o, k) { return o == null ? undefined : o[k]; }, obj); }
+  function setAt(obj, path, val) {
+    var ks = path.split("."), o = obj;
+    for (var i = 0; i < ks.length - 1; i++) { if (o[ks[i]] == null || typeof o[ks[i]] !== "object") o[ks[i]] = {}; o = o[ks[i]]; }
+    o[ks[ks.length - 1]] = val;
+  }
+  function linesOf(v) { return String(v).split("\n").map(function (x) { return x.trim(); }).filter(Boolean); }
+  var openState = {};
+
+  // One input bound to get/set functions.
+  function input(f, get, set, key) {
+    var t = f.t || "text", v = get();
+    if (t === "toggle") {
+      var cb = h("input", { type: "checkbox" }); cb.checked = v !== false;
+      cb.addEventListener("change", function () { set(cb.checked); updateBar(); });
+      return h("label", { class: "cf cf--toggle" }, cb, f.l);
+    }
+    var el;
+    if (t === "textarea") { el = h("textarea", { rows: "3", maxlength: "2000" }); el.value = v || ""; el.addEventListener("input", function () { set(el.value); updateBar(); }); }
+    else if (t === "lines") {
+      var arr = Array.isArray(v) ? v : [];
+      el = h("textarea", { class: "lines", rows: String(Math.min(12, Math.max(3, arr.length + 1))) }); el.value = arr.join("\n");
+      el.addEventListener("input", function () { set(linesOf(el.value)); updateBar(); });
+    } else if (t === "select") {
+      el = h("select"); f.o.forEach(function (o) { var op = h("option", { value: o[0], text: o[1] }); if ((v || f.o[0][0]) === o[0]) op.selected = true; el.appendChild(op); });
+      el.addEventListener("change", function () { set(el.value); updateBar(); });
+    } else if (t === "image") {
+      return imageField(f, get, set);
+    } else { el = h("input", { maxlength: "300", spellcheck: "true" }); el.value = v == null ? "" : v; el.addEventListener("input", function () { set(el.value); updateBar(); }); }
+    return h("label", { class: "cf" }, h("span", { text: f.l }), el, f.h ? h("em", { text: f.h }) : null);
+  }
+
+  function imageField(f, get, set) {
+    var v = get(), thumb = h("div", { class: "imgfield__thumb" }, h("img", { src: srcFor(v || "portrait.webp"), alt: "" }));
+    var file = h("input", { type: "file", accept: "image/png,image/webp,image/jpeg" });
+    var msg = h("em", { text: f.h || "" });
+    file.addEventListener("change", async function () {
+      var fl = file.files && file.files[0]; file.value = ""; if (!fl) return;
+      msg.textContent = "Preparing…";
+      try {
+        var r = await processImage(fl), path = newPath("portrait", r.ext);
+        addPending(path, r.blob); set(path); updateBar();
+        thumb.firstChild.src = srcFor(path); msg.textContent = "New photo ready. Press Save & publish to put it online.";
+      } catch (e) { msg.textContent = e.message; }
+    });
+    return h("div", { class: "cf" }, h("span", { text: f.l }),
+      h("div", { class: "imgfield" }, thumb, h("div", { class: "cf" }, h("label", { class: "btn btn--ink" }, "Upload new photo", file), msg)));
+  }
+
+  function fieldsInto(box, fields, get, set) {
+    fields.forEach(function (f) {
+      if (f.row) { var g = h("div", { class: "cgrid" }); fieldsInto(g, f.row, get, set); box.appendChild(g); return; }
+      var key = f.p || f.k;
+      if (f.t === "repeat" || f.t === "strings") { box.appendChild(repeater(f, function () { return get(key); }, function (v) { set(key, v); }, key)); return; }
+      box.appendChild(input(f, function () { return get(key); }, function (v) { set(key, v); }));
+    });
+  }
+
+  function repeater(f, getList, setList, key) {
+    var wrap = h("div", { class: "rep" });
+    function draw() {
+      wrap.textContent = "";
+      var list = Array.isArray(getList()) ? getList() : [];
+      wrap.appendChild(h("div", { class: "rep__label", text: f.l + " (" + list.length + ")" }));
+      list.forEach(function (it, i) {
+        var id = key + ":" + i;
+        var title = f.t === "strings" ? (String(it).slice(0, 70) || "Empty") : f.title(it);
+        var sum = h("summary", null, h("span", { class: "rn", text: String(i + 1).padStart(2, "0") }), h("b", { text: title }),
+          h("button", { type: "button", class: "icon-btn", "aria-label": "Move up", disabled: i === 0, onclick: function (e) { e.preventDefault(); move(list, i, -1); setList(list); draw(); updateBar(); } }, "↑"),
+          h("button", { type: "button", class: "icon-btn", "aria-label": "Move down", disabled: i === list.length - 1, onclick: function (e) { e.preventDefault(); move(list, i, 1); setList(list); draw(); updateBar(); } }, "↓"),
+          h("button", { type: "button", class: "icon-btn danger", "aria-label": "Remove " + f.item, onclick: function (e) { e.preventDefault(); if (!confirm("Remove this " + f.item.toLowerCase() + "?")) return; list.splice(i, 1); setList(list); draw(); updateBar(); } }, "✕"));
+        var body = h("div", { class: "ritem__body" });
+        if (f.t === "strings") {
+          body.appendChild(input({ l: f.item, t: "textarea" }, function () { return list[i]; }, function (v) { list[i] = v; setList(list); sum.querySelector("b").textContent = v.slice(0, 70) || "Empty"; }));
+        } else {
+          fieldsInto(body, f.fields, function (k) { return list[i][k]; }, function (k, v) { list[i][k] = v; setList(list); sum.querySelector("b").textContent = f.title(list[i]); });
+        }
+        var d = h("details", { class: "ritem" }, sum, body);
+        if (openState[id]) d.open = true;
+        d.addEventListener("toggle", function () { openState[id] = d.open; });
+        wrap.appendChild(d);
+      });
+      wrap.appendChild(h("button", { type: "button", class: "btn rep__add", onclick: function () {
+        var l = Array.isArray(getList()) ? getList() : []; l.push(f.t === "strings" ? "" : clone(f.blank)); setList(l); openState[key + ":" + (l.length - 1)] = true; draw(); updateBar();
+      } }, "+ Add " + f.item.toLowerCase()));
+    }
+    draw();
+    return wrap;
+  }
+
+  function renderContentForm() {
+    var box = $("#cform"); box.textContent = "";
+    $("#content-missing").hidden = !!content;
+    if (!content) return;
+    SCHEMA.forEach(function (sec, i) {
+      var body = h("div", { class: "csec__body" });
+      fieldsInto(body, sec.fields, function (p) { return getAt(content, p); }, function (p, v) { setAt(content, p, v); });
+      var d = h("details", { class: "csec" }, h("summary", null, h("span", { class: "n", text: String(i + 1).padStart(2, "0") }), h("b", { text: sec.title }), h("small", { text: sec.hint })), body);
+      if (openState["sec" + i]) d.open = true;
+      d.addEventListener("toggle", function () { openState["sec" + i] = d.open; });
+      box.appendChild(d);
+    });
+  }
+
+  function contentProblems() {
+    if (!content) return null;
+    var P = content.person || {};
+    if (!String(P.name || "").trim()) return "Add your full name under Website text → Your details.";
+    if (P.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(P.email)) return "The email under Your details doesn’t look right.";
+    if (P.linkedin && !/^https:\/\/[^\s]+$/.test(P.linkedin)) return "The LinkedIn link must start with https://";
+    if (P.whatsapp && !/^\+?[\d\s-]{8,18}$/.test(P.whatsapp)) return "The WhatsApp number should be digits with the country code, like 94711598887.";
+    return null;
+  }
+
+  $$(".tab").forEach(function (t) {
+    t.addEventListener("click", function () {
+      var which = t.getAttribute("data-tab");
+      $$(".tab").forEach(function (x) { x.setAttribute("aria-selected", String(x === t)); });
+      $("#tab-projects").hidden = which !== "projects";
+      $("#tab-content").hidden = which !== "content";
+      if (which === "content" && !$("#cform").children.length) renderContentForm();
+    });
+  });
+
   /* ---------------- save & publish ---------------- */
   function step(text, pct, detail) {
     $("#saving-step").textContent = text;
@@ -519,6 +736,7 @@
   $("#save").addEventListener("click", async function () {
     var bad = data.projects.filter(function (p) { return p.status !== "draft" && (!p.title || !p.category || !p.media.length); });
     if (bad.length) { toast("“" + (bad[0].title || "Untitled") + "” needs a title, category and at least one image or video.", 5000); return; }
+    var cp = contentProblems(); if (cp) { toast(cp, 6000); return; }
     $("#toast").hidden = true;
     var ov = $("#saving"), ok = $("#saving-ok");
     ov.hidden = false; ok.hidden = true;
@@ -529,8 +747,8 @@
         // Someone (or another device) saved since we loaded. Only continue if projects.json is untouched.
         var c = await api.commit(ref.object.sha), t = await api.tree(c.tree.sha), files = new Map();
         t.tree.forEach(function (e) { if (e.type === "blob") files.set(e.path, { sha: e.sha, size: e.size || 0 }); });
-        var was = base.files.get(DATA_PATH), now = files.get(DATA_PATH);
-        if ((was && was.sha) !== (now && now.sha)) { var ce = new Error("Your projects were changed from another device or on GitHub since you opened this page. Copy any text you need, reload the page and make your changes again."); ce.conflict = true; throw ce; }
+        var was = base.files.get(DATA_PATH), now = files.get(DATA_PATH), wasC = base.files.get(CONTENT_PATH), nowC = files.get(CONTENT_PATH);
+        if ((was && was.sha) !== (now && now.sha) || (!contentMissing && (wasC && wasC.sha) !== (nowC && nowC.sha))) { var ce = new Error("Your projects or website text were changed from another device or on GitHub since you opened this page. Copy any text you need, reload the page and make your changes again."); ce.conflict = true; throw ce; }
         base.commit = ref.object.sha; base.tree = c.tree.sha; base.files = files;
       }
       var ch = changes(), entries = [], doneBytes = 0, total = ch.bytes || 1;
@@ -547,6 +765,13 @@
       var jsonText = JSON.stringify(data, null, 2) + "\n";
       var jb = await api.createBlob(await blobToB64(new Blob([jsonText], { type: "application/json" })));
       entries.push({ path: DATA_PATH, mode: "100644", type: "blob", sha: jb.sha });
+      var cText = null, cbRes = null;
+      if (ch.content) {
+        step("Saving website text…", 91);
+        cText = JSON.stringify(content, null, 2) + "\n";
+        cbRes = await api.createBlob(await blobToB64(new Blob([cText], { type: "application/json" })));
+        entries.push({ path: CONTENT_PATH, mode: "100644", type: "blob", sha: cbRes.sha });
+      }
       step("Publishing…", 94);
       var tree = await api.createTree(base.tree, entries);
       var msg = "Portfolio update from admin" + (ch.up.length ? " · " + ch.up.length + " file(s) added" : "") + (ch.del.length ? " · " + ch.del.length + " removed" : "");
@@ -557,6 +782,7 @@
       ch.up.forEach(function (p) { base.files.set(p, { sha: "", size: pending.get(p).size }); pending.delete(p); });
       ch.del.forEach(function (p) { base.files.delete(p); });
       base.files.set(DATA_PATH, { sha: jb.sha, size: jsonText.length });
+      if (cbRes) { base.files.set(CONTENT_PATH, { sha: cbRes.sha, size: cText.length }); savedContent = clone(content); contentMissing = false; }
       pending.forEach(function (_, p) { URL.revokeObjectURL(previews.get(p)); previews.delete(p); });
       pending.clear();
       saved = clone(data);
